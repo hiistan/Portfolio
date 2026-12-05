@@ -32,8 +32,9 @@ button:disabled{opacity:.5}button.g{background:#e8e8ec;color:#1d1d1f}button.d{ba
 <label>Your role<input id="rl" placeholder="Design &amp; front-end development"></label>
 <label>Year<input id="yr" placeholder="2026"></label>
 <label>Tools<input id="tl" placeholder="HTML, CSS, JavaScript"></label>
+<label>Page height for the system-view tour <span class="hint">(px, optional. Longer page = bigger number. Default 3600)</span><input id="ph" type="number" min="800" placeholder="3600"></label>
 <label>Features <span class="hint">(one per line: Title | short explanation)</span><textarea id="fe" rows="6" placeholder="Collections | Browse by category from the first screen&#10;Latest arrivals | Prices and add-to-cart on every card"></textarea></label>
-<label>Extra pictures <span class="hint">(optional: shown after the automatic desktop and mobile screenshots)</span><input id="gl" type="file" accept="image/*" multiple></label>
+<label>Screen recordings / extra pictures <span class="hint">(optional: videos play inside a laptop frame, pictures go in a grid)</span><input id="gl" type="file" accept="image/*,video/*" multiple></label>
 <label style="flex-direction:row;align-items:center;gap:8px"><input id="cg" type="checkbox" style="padding:0"> Replace existing pictures (otherwise new ones are added)</label></div>
 <label>Cover picture <span class="hint">(optional: website pictures are pulled from the link automatically)</span><input id="im" type="file" accept="image/*"></label>
 <div style="display:flex;gap:8px"><button id="sv">Add item</button><button type="button" class="g" id="cn" hidden>Cancel edit</button></div></form>
@@ -44,7 +45,7 @@ button:disabled{opacity:.5}button.g{background:#e8e8ec;color:#1d1d1f}button.d{ba
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 var sb=supabase.createClient(CFG.url,CFG.key),B='portfolio',editing=null,rows=[],$=function(i){return document.getElementById(i)};
-var CS=[['role','rl'],['year','yr'],['tools','tl']];
+var CS=[['role','rl'],['year','yr'],['tools','tl'],['page_height','ph']];
 var NAMES={web:'Web',credentials:'Credentials',data:'Data',blogs:'Blogs'};
 function say(t,ok){$('am').textContent=t;$('am').className='msg'+(ok?' ok':'')}
 function sync(){var c=$('ct').value==='credentials';$('wl').hidden=c;$('fl').hidden=!c;$('cs').hidden=$('ct').value!=='web'}
