@@ -29,11 +29,13 @@ button:disabled{opacity:.5}button.g{background:#e8e8ec;color:#1d1d1f}button.d{ba
 <label id="fl" hidden>File to upload <span class="hint">(PDF, image, doc… visitors can view and download it)</span><input id="fi" type="file"></label>
 <label>Card line (short)<textarea id="pu" rows="2" maxlength="140" placeholder="What is it for?"></textarea></label>
 <div id="cs" style="display:flex;flex-direction:column;gap:12px"><h2>Case study</h2>
+<label>Arrangement <span class="hint">(System + Mobile template only)</span><select id="ly"><option value="showcase">Showcase: laptop first, phone beside features</option><option value="split">Side panel: info stays on the left</option><option value="editorial">Editorial: centered, phone between features</option><option value="immersive">Immersive: dark, phone first</option></select></label>
+<label>Case study template<select id="tp"><option value="system">1. System + Mobile (live laptop, phone beside clickable features)</option><option value="editorial">2. Editorial (big pictures with each feature, one after another)</option><option value="showcase">3. Showcase (browser window, feature cards, picture wall)</option><option value="scrolly">4. One page (interactive site beside scrollable features that play by themselves)</option></select></label>
 <label>Your role<input id="rl" placeholder="Design &amp; front-end development"></label>
 <label>Year<input id="yr" placeholder="2026"></label>
 <label>Tools<input id="tl" placeholder="HTML, CSS, JavaScript"></label>
 <label>Page height for the tour <span class="hint">(px, optional. Normally measured automatically. Set it only if you still see blank space)</span><input id="ph" type="number" min="800" placeholder="3600"></label>
-<label>Features <span class="hint">(one per line: Title | explanation. Optional: add @40 at the end to scroll the tour to 40% down the page)</span><textarea id="fe" rows="6" placeholder="Collections | Browse by category from the first screen&#10;Latest arrivals | Prices and add-to-cart on every card"></textarea></label>
+<label>Features <span class="hint">(one per line: Title | explanation. Use words that are written on the site, like "Latest arrivals", so the tour finds that exact spot))</span><textarea id="fe" rows="6" placeholder="Collections | Browse by category from the first screen&#10;Latest arrivals | Prices and add-to-cart on every card"></textarea></label>
 <label>Screen recordings / extra pictures <span class="hint">(optional: videos play inside a laptop frame, pictures go in a grid)</span><input id="gl" type="file" accept="image/*,video/*" multiple></label>
 <label style="flex-direction:row;align-items:center;gap:8px"><input id="cg" type="checkbox" style="padding:0"> Replace existing pictures (otherwise new ones are added)</label></div>
 <label>Cover picture <span class="hint">(optional: website pictures are pulled from the link automatically)</span><input id="im" type="file" accept="image/*"></label>
@@ -45,11 +47,13 @@ button:disabled{opacity:.5}button.g{background:#e8e8ec;color:#1d1d1f}button.d{ba
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 var sb=supabase.createClient(CFG.url,CFG.key),B='portfolio',editing=null,rows=[],$=function(i){return document.getElementById(i)};
-var CS=[['role','rl'],['year','yr'],['tools','tl'],['page_height','ph']];
+var CS=[['role','rl'],['year','yr'],['tools','tl'],['page_height','ph'],['layout','ly'],['template','tp']];
 var NAMES={web:'Web',credentials:'Credentials',data:'Data',blogs:'Blogs'};
 function say(t,ok){$('am').textContent=t;$('am').className='msg'+(ok?' ok':'')}
 function sync(){var c=$('ct').value==='credentials';$('wl').hidden=c;$('fl').hidden=!c;$('cs').hidden=$('ct').value!=='web'}
 $('ct').onchange=sync;
+
+
 function gate(){sb.auth.getSession().then(function(r){var on=!!r.data.session;$('login').hidden=on;$('app').hidden=!on;if(on)list()})}
 $('lf').onsubmit=function(e){e.preventDefault();sb.auth.signInWithPassword({email:$('em').value,password:$('pw').value}).then(function(r){r.error?$('lm').textContent=r.error.message:gate()})};
 $('out').onclick=function(){sb.auth.signOut().then(gate)};
@@ -63,7 +67,7 @@ $('af').onsubmit=async function(e){e.preventDefault();$('sv').disabled=true;say(
   if(cat==='credentials'){var f=$('fi').files[0];
    if(f){row.file_url=await up(f);row.file_name=f.name}else if(!editing)throw new Error('Please choose a file to upload.');row.link=null}
   else{var lk=$('lk').value.trim();if(!lk)throw new Error('Please enter the link.');if(!/^https?:\/\//i.test(lk))lk='https://'+lk;row.link=lk;if(cat==='web'){CS.forEach(function(k){row[k[0]]=$(k[1]).value.trim()||null});
-   row.features=$('fe').value.split('\n').map(function(l){var p=l.split('|'),d=p.slice(1).join('|').trim(),m=d.match(/\s*@(\d{1,3})%?\s*$/),o={t:(p[0]||'').trim()};if(m){o.y=+m[1];d=d.slice(0,m.index).trim()}o.d=d;return o}).filter(function(x){return x.t});
+   row.features=$('fe').value.split('\n').map(function(l){var p=l.split('|'),d=p.slice(1).join('|').trim(),o={t:(p[0]||'').trim()},m=d.match(/\s*\[([^\]]+)\]\s*$/);if(m){o.sel=m[1];d=d.slice(0,m.index)}m=d.match(/\s*@(\d{1,3})%?\s*$/);if(m){o.y=+m[1];d=d.slice(0,m.index)}o.d=d.trim();return o}).filter(function(x){return x.t});
    var gs=$('gl').files;if(gs.length){var urls=[];for(var i=0;i<gs.length;i++){say('Uploading picture '+(i+1)+' of '+gs.length+'...',1);urls.push(await up(gs[i]))}
     var cur=(editing&&!$('cg').checked)?((rows.filter(function(x){return x.id===editing})[0]||{}).gallery||[]):[];row.gallery=cur.concat(urls)}}}
   var im=$('im').files[0];if(im)row.image_url=await up(im);
@@ -72,7 +76,7 @@ $('af').onsubmit=async function(e){e.preventDefault();$('sv').disabled=true;say(
   reset();say(editing===null?'Saved. It is live now.':'Saved.',1);list()
  }catch(err){say(err.message||String(err))}
  $('sv').disabled=false};
-function edit(s){editing=s.id;$('ct').value=s.category||'web';$('nm').value=s.name;$('lk').value=s.link||'';$('pu').value=s.purpose||'';CS.forEach(function(k){$(k[1]).value=s[k[0]]||''});$('fe').value=(s.features||[]).map(function(f){return f.t+' | '+f.d+(f.y!=null?' @'+f.y:'')}).join('\n');
+function edit(s){editing=s.id;$('ct').value=s.category||'web';$('nm').value=s.name;$('lk').value=s.link||'';$('pu').value=s.purpose||'';CS.forEach(function(k){$(k[1]).value=s[k[0]]||(k[0]==='layout'?'showcase':k[0]==='template'?'system':'')});$('fe').value=(s.features||[]).map(function(f){return f.t+' | '+f.d+(f.y!=null?' @'+f.y:'')+(f.sel?' ['+f.sel+']':'')}).join('\n');
  $('ft').textContent='Edit item';$('sv').textContent='Save changes';$('cn').hidden=false;sync();say('Leave file/picture empty to keep the current ones.',1);scrollTo(0,0)}
 function list(){sb.from('sites').select('*').order('created_at',{ascending:false}).then(function(r){var b=$('ls');b.innerHTML='';rows=r.data||[];
  rows.forEach(function(s){var d=document.createElement('div');d.className='row';
@@ -83,5 +87,8 @@ function list(){sb.from('sites').select('*').order('created_at',{ascending:false
   var x=document.createElement('button');x.className='d s';x.textContent='Delete';
   x.onclick=function(){if(confirm('Delete '+s.name+'?'))sb.from('sites').delete().eq('id',s.id).then(list)};
   d.append(i,m,ed,x);b.append(d)})})}
+function lyv(){$('ly').parentNode.hidden=$('tp').value!=='system'}
+$('tp').onchange=lyv;
+var _s=sync;sync=function(){_s();lyv()};
 sync();gate();
 </script></body></html>
