@@ -29,8 +29,7 @@ button:disabled{opacity:.5}button.g{background:#e8e8ec;color:#1d1d1f}button.d{ba
 <label id="fl" hidden>File to upload <span class="hint">(PDF, image, doc… visitors can view and download it)</span><input id="fi" type="file"></label>
 <label>Card line (short)<textarea id="pu" rows="2" maxlength="140" placeholder="What is it for?"></textarea></label>
 <div id="cs" style="display:flex;flex-direction:column;gap:12px"><h2>Case study</h2>
-<label>Arrangement <span class="hint">(System + Mobile template only)</span><select id="ly"><option value="showcase">Showcase: laptop first, phone beside features</option><option value="split">Side panel: info stays on the left</option><option value="editorial">Editorial: centered, phone between features</option><option value="immersive">Immersive: dark, phone first</option></select></label>
-<label>Case study template<select id="tp"><option value="system">1. System + Mobile (live laptop, phone beside clickable features)</option><option value="editorial">2. Editorial (big pictures with each feature, one after another)</option><option value="showcase">3. Showcase (browser window, feature cards, picture wall)</option><option value="scrolly">4. One page (interactive site beside scrollable features that play by themselves)</option></select></label>
+<label>Case study template<select id="tp"><option value="system">1. System (live laptop, phone with clickable features, tech stack)</option><option value="gallery">2. Gallery (design screens and banners, no interaction)</option><option value="desktop">3. Desktop (same as 1 with a full desktop screen)</option></select></label>
 <label>Your role<input id="rl" placeholder="Design &amp; front-end development"></label>
 <label>Year<input id="yr" placeholder="2026"></label>
 <label>Tools<input id="tl" placeholder="HTML, CSS, JavaScript"></label>
@@ -47,7 +46,7 @@ button:disabled{opacity:.5}button.g{background:#e8e8ec;color:#1d1d1f}button.d{ba
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 var sb=supabase.createClient(CFG.url,CFG.key),B='portfolio',editing=null,rows=[],$=function(i){return document.getElementById(i)};
-var CS=[['role','rl'],['year','yr'],['tools','tl'],['page_height','ph'],['layout','ly'],['template','tp']];
+var CS=[['role','rl'],['year','yr'],['tools','tl'],['page_height','ph'],['template','tp']];
 var NAMES={web:'Web',credentials:'Credentials',data:'Data',blogs:'Blogs'};
 function say(t,ok){$('am').textContent=t;$('am').className='msg'+(ok?' ok':'')}
 function sync(){var c=$('ct').value==='credentials';$('wl').hidden=c;$('fl').hidden=!c;$('cs').hidden=$('ct').value!=='web'}
@@ -76,7 +75,7 @@ $('af').onsubmit=async function(e){e.preventDefault();$('sv').disabled=true;say(
   reset();say(editing===null?'Saved. It is live now.':'Saved.',1);list()
  }catch(err){say(err.message||String(err))}
  $('sv').disabled=false};
-function edit(s){editing=s.id;$('ct').value=s.category||'web';$('nm').value=s.name;$('lk').value=s.link||'';$('pu').value=s.purpose||'';CS.forEach(function(k){$(k[1]).value=s[k[0]]||(k[0]==='layout'?'showcase':k[0]==='template'?'system':'')});$('fe').value=(s.features||[]).map(function(f){return f.t+' | '+f.d+(f.y!=null?' @'+f.y:'')+(f.sel?' ['+f.sel+']':'')}).join('\n');
+function edit(s){editing=s.id;$('ct').value=s.category||'web';$('nm').value=s.name;$('lk').value=s.link||'';$('pu').value=s.purpose||'';CS.forEach(function(k){$(k[1]).value=s[k[0]]||(k[0]==='template'?'system':'')});$('fe').value=(s.features||[]).map(function(f){return f.t+' | '+f.d+(f.y!=null?' @'+f.y:'')+(f.sel?' ['+f.sel+']':'')}).join('\n');
  $('ft').textContent='Edit item';$('sv').textContent='Save changes';$('cn').hidden=false;sync();say('Leave file/picture empty to keep the current ones.',1);scrollTo(0,0)}
 function list(){sb.from('sites').select('*').order('created_at',{ascending:false}).then(function(r){var b=$('ls');b.innerHTML='';rows=r.data||[];
  rows.forEach(function(s){var d=document.createElement('div');d.className='row';
@@ -87,8 +86,5 @@ function list(){sb.from('sites').select('*').order('created_at',{ascending:false
   var x=document.createElement('button');x.className='d s';x.textContent='Delete';
   x.onclick=function(){if(confirm('Delete '+s.name+'?'))sb.from('sites').delete().eq('id',s.id).then(list)};
   d.append(i,m,ed,x);b.append(d)})})}
-function lyv(){$('ly').parentNode.hidden=$('tp').value!=='system'}
-$('tp').onchange=lyv;
-var _s=sync;sync=function(){_s();lyv()};
 sync();gate();
 </script></body></html>
