@@ -23,11 +23,15 @@ button:disabled{opacity:.5}button.g{background:#e8e8ec;color:#1d1d1f}button.d{ba
 <div id="app" hidden style="width:100%;max-width:580px">
 <div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h1 id="ft">Add an item</h1><button class="g s" id="out">Sign out</button></div>
 <form id="af">
-<label>Folder<select id="ct"><option value="web">Web Designs</option><option value="credentials">Credentials (file)</option><option value="data">Data Analysis</option><option value="blogs">Blogs</option></select></label>
+<label>Folder<select id="ct"><option value="web">Works</option><option value="credentials">Credentials (file)</option><option value="blogs">Blogs</option></select></label>
 <label>Name<input id="nm" required placeholder="Zeiva Studios / My CV / Article title"></label>
 <label id="wl">Live site link<input id="lk" placeholder="https://yoursite.vercel.app"></label>
 <label id="fl" hidden>File to upload <span class="hint">(PDF, image, doc… visitors can view and download it)</span><input id="fi" type="file"></label>
-<label>Card line (short)<textarea id="pu" rows="2" maxlength="140" placeholder="What is it for?"></textarea></label>
+<div id="cr" hidden style="display:flex;flex-direction:column;gap:12px">
+<label>Issued by <span class="hint">(school, company or platform)</span><input id="isr" placeholder="Stanford Online"></label>
+<label>Date earned <span class="hint">(month and year)</span><input id="isd" placeholder="Dec 2024"></label>
+<label>Credential ID or verify link <span class="hint">(optional)</span><input id="cu" placeholder="https://... or the ID"></label></div>
+<label>Short description <span class="hint">(what it is, why it matters)</span><textarea id="pu" rows="2" maxlength="140" placeholder="What is it for?"></textarea></label>
 <div id="cs" style="display:flex;flex-direction:column;gap:12px"><h2>Case study</h2>
 <label>Case study template<select id="tp"><option value="system">1. System (live laptop, phone with clickable features, tech stack)</option><option value="gallery">2. Gallery (design screens and banners, no interaction)</option><option value="desktop">3. Desktop (same as 1 with a full desktop screen)</option></select></label>
 <label>Your role<input id="rl" placeholder="Design &amp; front-end development"></label>
@@ -47,9 +51,9 @@ button:disabled{opacity:.5}button.g{background:#e8e8ec;color:#1d1d1f}button.d{ba
 <script>
 var sb=supabase.createClient(CFG.url,CFG.key),B='portfolio',editing=null,rows=[],$=function(i){return document.getElementById(i)};
 var CS=[['role','rl'],['year','yr'],['tools','tl'],['page_height','ph'],['template','tp']];
-var NAMES={web:'Web',credentials:'Credentials',data:'Data',blogs:'Blogs'};
+var NAMES={web:'Works',credentials:'Credentials',blogs:'Blogs'};
 function say(t,ok){$('am').textContent=t;$('am').className='msg'+(ok?' ok':'')}
-function sync(){var c=$('ct').value==='credentials';$('wl').hidden=c;$('fl').hidden=!c;$('cs').hidden=$('ct').value!=='web'}
+function sync(){var c=$('ct').value==='credentials';$('wl').hidden=c;$('fl').hidden=!c;$('cr').hidden=!c;$('cs').hidden=$('ct').value!=='web'}
 $('ct').onchange=sync;
 
 
@@ -64,7 +68,7 @@ $('af').onsubmit=async function(e){e.preventDefault();$('sv').disabled=true;say(
  try{
   var cat=$('ct').value,row={name:$('nm').value.trim(),purpose:$('pu').value.trim()||null,category:cat};
   if(cat==='credentials'){var f=$('fi').files[0];
-   if(f){row.file_url=await up(f);row.file_name=f.name}else if(!editing)throw new Error('Please choose a file to upload.');row.link=null}
+   if(f){row.file_url=await up(f);row.file_name=f.name}else if(!editing)throw new Error('Please choose a file to upload.');row.link=null;row.issuer=$('isr').value.trim()||null;row.issued=$('isd').value.trim()||null;row.credential_url=$('cu').value.trim()||null}
   else{var lk=$('lk').value.trim();if(!lk)throw new Error('Please enter the link.');if(!/^https?:\/\//i.test(lk))lk='https://'+lk;row.link=lk;if(cat==='web'){CS.forEach(function(k){row[k[0]]=$(k[1]).value.trim()||null});
    row.features=$('fe').value.split('\n').map(function(l){var p=l.split('|'),d=p.slice(1).join('|').trim(),o={t:(p[0]||'').trim()},m=d.match(/\s*\[([^\]]+)\]\s*$/);if(m){o.sel=m[1];d=d.slice(0,m.index)}m=d.match(/\s*@(\d{1,3})%?\s*$/);if(m){o.y=+m[1];d=d.slice(0,m.index)}o.d=d.trim();return o}).filter(function(x){return x.t});
    var gs=$('gl').files;if(gs.length){var urls=[];for(var i=0;i<gs.length;i++){say('Uploading picture '+(i+1)+' of '+gs.length+'...',1);urls.push(await up(gs[i]))}
@@ -75,13 +79,13 @@ $('af').onsubmit=async function(e){e.preventDefault();$('sv').disabled=true;say(
   reset();say(editing===null?'Saved. It is live now.':'Saved.',1);list()
  }catch(err){say(err.message||String(err))}
  $('sv').disabled=false};
-function edit(s){editing=s.id;$('ct').value=s.category||'web';$('nm').value=s.name;$('lk').value=s.link||'';$('pu').value=s.purpose||'';CS.forEach(function(k){$(k[1]).value=s[k[0]]||(k[0]==='template'?'system':'')});$('fe').value=(s.features||[]).map(function(f){return f.t+' | '+f.d+(f.y!=null?' @'+f.y:'')+(f.sel?' ['+f.sel+']':'')}).join('\n');
+function edit(s){editing=s.id;$('ct').value=s.category||'web';$('nm').value=s.name;$('lk').value=s.link||'';$('pu').value=s.purpose||'';$('isr').value=s.issuer||'';$('isd').value=s.issued||'';$('cu').value=s.credential_url||'';CS.forEach(function(k){$(k[1]).value=s[k[0]]||(k[0]==='template'?'system':'')});$('fe').value=(s.features||[]).map(function(f){return f.t+' | '+f.d+(f.y!=null?' @'+f.y:'')+(f.sel?' ['+f.sel+']':'')}).join('\n');
  $('ft').textContent='Edit item';$('sv').textContent='Save changes';$('cn').hidden=false;sync();say('Leave file/picture empty to keep the current ones.',1);scrollTo(0,0)}
 function list(){sb.from('sites').select('*').order('created_at',{ascending:false}).then(function(r){var b=$('ls');b.innerHTML='';rows=r.data||[];
  rows.forEach(function(s){var d=document.createElement('div');d.className='row';
   var i=document.createElement(s.image_url?'img':'span');if(s.image_url)i.src=s.image_url;else{i.className='ph';i.textContent=s.file_name?'FILE':''}
   var m=document.createElement('div'),n=document.createElement('b'),l=document.createElement('small');
-  n.textContent=s.name;l.textContent=(NAMES[s.category]||'Web')+' · '+(s.link||s.file_name||'');m.append(n,l);
+  n.textContent=s.name;l.textContent=(NAMES[s.category]||'Web')+' · '+(s.link||[s.issuer,s.file_name].filter(Boolean).join(' · ')||'');m.append(n,l);
   var ed=document.createElement('button');ed.className='g s';ed.textContent='Edit';ed.onclick=function(){edit(s)};
   var x=document.createElement('button');x.className='d s';x.textContent='Delete';
   x.onclick=function(){if(confirm('Delete '+s.name+'?'))sb.from('sites').delete().eq('id',s.id).then(list)};

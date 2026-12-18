@@ -110,6 +110,12 @@ h2{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
 @media(max-width:800px){.mrow,.devrow,.two,.uneven{grid-template-columns:1fr}.trio{grid-template-columns:1fr 1fr}}
 
 .techbox{margin-top:clamp(50px,8vw,100px)}.techbox h2{margin-top:0}
+.slice.banner{border-radius:22px;margin-top:clamp(30px,5vw,60px)}
+.gfeat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:clamp(24px,5vw,64px);align-items:center;margin-top:clamp(40px,7vw,100px)}
+.gfeat.flip .gtxt{order:2}
+.gtxt h3{font-size:clamp(24px,3.6vw,44px);letter-spacing:-.03em;line-height:1.05;font-weight:600;margin-bottom:10px}
+.gtxt p{font-size:17px;color:var(--mu)}
+@media(max-width:800px){.gfeat{grid-template-columns:1fr}.gfeat.flip .gtxt{order:0}}
 .split{display:grid;grid-template-columns:minmax(250px,310px) 1fr;gap:clamp(28px,6vw,80px);align-items:center;margin-top:clamp(60px,9vw,120px)}
 .split h2{margin-top:0}
 
@@ -358,7 +364,6 @@ try{var t=document.getElementById('theme');if(localStorage.getItem('theme')==='d
     function header(){
       c.appendChild(el('h1','rise',s.name));
       if(s.purpose){var l=el('p','lead rise',s.purpose);l.style.animationDelay='.1s';c.appendChild(l)}
-      if(live){var v=visit();v.classList.add('rise');v.style.animationDelay='.2s';c.appendChild(v)}
       var m=el('div','meta rise');m.style.animationDelay='.3s';
       [['Role',s.role],['Year',s.year||(s.created_at||'').slice(0,4)]].forEach(function(p){if(!p[1])return;var d=el('div');d.appendChild(el('small','',p[0]));d.appendChild(el('span','',p[1]));m.appendChild(d)});
       if(live){var d=el('div');d.appendChild(el('small','','Website'));var a=el('a','',host);a.href=live;a.target='_blank';a.rel='noopener';d.appendChild(a);m.appendChild(d)}
@@ -383,26 +388,14 @@ try{var t=document.getElementById('theme');if(localStorage.getItem('theme')==='d
           d.tabIndex=0;d.setAttribute('role','button');d.onclick=function(){pick(k)};d.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(k)}};rows.push(d);fg.appendChild(d)});right.appendChild(fg)}
       sp.appendChild(left);sp.appendChild(right);c.appendChild(sp)}
 
-    /* template 2: gallery of screens and banners, no interaction */
+    /* template 2: a well-sized banner of the whole design, then each side of it with its feature explained */
     function gallery(){
-      var N=14,k=0,w=el('div','gal2');
-      function p(i){return Math.round(100*i/(N-1))}
-      function nx(cls){var i=k++;return sl(cls,p(i),i)}
-      w.appendChild(nx('hero'));
-      var dr=el('div','devrow'),lap=el('div','dev laptop'),lid=el('div','lid'),scr=el('div','screen');
-      paint(scr,p(1),k++);lid.appendChild(scr);lap.appendChild(lid);lap.appendChild(el('div','base'));
-      var phn=el('div','dev phone'),pl=el('div','lid'),ps=el('div','screen');
-      if(live)ps.style.cssText='background:#fff url('+mobileShot()+') top/cover no-repeat';
-      pl.appendChild(ps);phn.appendChild(pl);dr.appendChild(lap);dr.appendChild(phn);w.appendChild(dr);
-      var t1=el('div','two');t1.appendChild(nx());t1.appendChild(nx());w.appendChild(t1);
-      w.appendChild(nx('wide'));
-      var t3=el('div','trio');t3.appendChild(nx());t3.appendChild(nx());t3.appendChild(nx());w.appendChild(t3);
-      var un=el('div','uneven');un.appendChild(nx());un.appendChild(nx());w.appendChild(un);
-      w.appendChild(nx('hero'));
-      while(k<upl.length)w.appendChild(nx('wide'));
-      c.appendChild(w);
-      if(f.length){c.appendChild(el('h2','','Highlights'));var hl=el('div','hl');
-        f.forEach(function(x,i){var d=el('div');d.appendChild(el('b','',x.t));if(x.d)d.appendChild(el('p','',x.d));hl.appendChild(d)});c.appendChild(hl)}}
+      var w=el('div','gal2'),n=f.length,ban=sl('wide banner',0,0);w.appendChild(ban);
+      f.forEach(function(x,i){var row=el('div','gfeat'+(i%2?' flip':'')),t=el('div','gtxt'),y=x.y!=null?x.y:Math.round(100*(i+1)/(n+1));
+        t.appendChild(el('h3','',x.t));if(x.d)t.appendChild(el('p','',x.d));
+        row.appendChild(t);row.appendChild(sl('wide',y,i+1));w.appendChild(row)});
+      for(var k=n+1;k<upl.length;k++)w.appendChild(sl('wide',0,k));
+      c.appendChild(w)}
 
     header();
     if(tpl==='gallery')gallery();else sysPage(tpl)
