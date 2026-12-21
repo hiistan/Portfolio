@@ -56,7 +56,6 @@ h2{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
 .pill.main{background:var(--ac);color:#fff;border-color:var(--ac)}
 .duo{margin-top:clamp(50px,8vw,100px)}
 .free iframe{pointer-events:auto}
-.row{cursor:pointer}
 .bw{border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.22);background:var(--card)}
 .bw .tb{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mu);background:var(--bg)}
 .bw .tb i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.bw .tb i:nth-child(2){background:#febc2e}.bw .tb i:nth-child(3){background:#28c840}
@@ -376,16 +375,21 @@ try{var t=document.getElementById('theme');if(localStorage.getItem('theme')==='d
       function fit(){var k=scr.clientWidth/1600;fr.style.width='1600px';fr.style.height='900px';fr.style.transform='scale('+k+')';sz.style.height=Math.round(900*k)+'px'}
       fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(scr);
       return{el:dev}}
+    function phoneFrame(url){
+      var dev=el('div','dev phone free'),lid=el('div','lid'),scr=el('div','screen'),sc=el('div','sc'),sz=el('div','sz'),fr=document.createElement('iframe');
+      scr.style.backgroundImage='url(https://s.wordpress.com/mshots/v1/'+encodeURIComponent(url)+'?w=600&h=1300)';scr.style.backgroundSize='cover';
+      fr.title='Live site (mobile)';fr.src=url;fr.loading='lazy';sz.appendChild(fr);sc.appendChild(sz);scr.appendChild(sc);lid.appendChild(scr);dev.appendChild(lid);
+      function fit(){var k=scr.clientWidth/390;fr.style.width='390px';fr.style.height='844px';fr.style.transform='scale('+k+')';sz.style.height=Math.round(844*k)+'px'}
+      fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(scr);
+      return{el:dev}}
     function sysPage(kind){
-      var stg=el('div','stage');stg.appendChild(el('h2','','System view'));
+      var stg=el('div','stage');
       stg.appendChild((kind==='desktop'?deskFrame(live):laptop(live)).el);
       stg.appendChild(el('p','hint','Explore the site yourself: scroll and click inside the '+(kind==='desktop'?'screen':'laptop')+'.'));c.appendChild(stg);
-      var sp=el('div','split'),left=el('div'),right=el('div'),rows=[];
-      var phone=device(live,{w:390,H:fixed?Math.round(fixed*1.8):3600,fixed:!!fixed,phone:true,steps:f,auto:false});left.appendChild(phone.el);
-      function pick(k){rows.forEach(function(r,j){r.classList.toggle('on',j===k)});phone.run(k)}
-      if(f.length){right.appendChild(el('h2','','Features'));right.appendChild(el('p','hint','Click a feature to see it on the phone.'));var fg=el('div','feat');
-        f.forEach(function(x,k){var d=el('div','row');d.appendChild(el('b','',x.t));d.appendChild(el('p','',x.d||''));
-          d.tabIndex=0;d.setAttribute('role','button');d.onclick=function(){pick(k)};d.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(k)}};rows.push(d);fg.appendChild(d)});right.appendChild(fg)}
+      var sp=el('div','split'),left=el('div'),right=el('div');
+      left.appendChild(phoneFrame(live).el);
+      if(f.length){right.appendChild(el('h2','','Features'));var fg=el('div','feat');
+        f.forEach(function(x){var d=el('div','row');d.appendChild(el('b','',x.t));d.appendChild(el('p','',x.d||''));fg.appendChild(d)});right.appendChild(fg)}
       sp.appendChild(left);sp.appendChild(right);c.appendChild(sp)}
 
     /* template 2: a well-sized banner of the whole design, then each side of it with its feature explained */

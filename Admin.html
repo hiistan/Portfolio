@@ -41,7 +41,7 @@ button:disabled{opacity:.5}button.g{background:#e8e8ec;color:#1d1d1f}button.d{ba
 <label>Features <span class="hint">(one per line: Title | explanation. Use words that are written on the site, like "Latest arrivals", so the tour finds that exact spot))</span><textarea id="fe" rows="6" placeholder="Collections | Browse by category from the first screen&#10;Latest arrivals | Prices and add-to-cart on every card"></textarea></label>
 <label>Screen recordings / extra pictures <span class="hint">(optional: videos play inside a laptop frame, pictures go in a grid)</span><input id="gl" type="file" accept="image/*,video/*" multiple></label>
 <label style="flex-direction:row;align-items:center;gap:8px"><input id="cg" type="checkbox" style="padding:0"> Replace existing pictures (otherwise new ones are added)</label></div>
-<label>Cover picture <span class="hint">(optional: website pictures are pulled from the link automatically)</span><input id="im" type="file" accept="image/*"></label>
+<label id="cvl">Cover picture <span class="hint">(optional: website pictures are pulled from the link automatically)</span><input id="im" type="file" accept="image/*"></label>
 <div style="display:flex;gap:8px"><button id="sv">Add item</button><button type="button" class="g" id="cn" hidden>Cancel edit</button></div></form>
 <div class="msg" id="am"></div></div>
 <div class="box"><h2>Everything you have added</h2><div id="ls"></div></div></div>
@@ -53,7 +53,7 @@ var sb=supabase.createClient(CFG.url,CFG.key),B='portfolio',editing=null,rows=[]
 var CS=[['role','rl'],['year','yr'],['tools','tl'],['page_height','ph'],['template','tp']];
 var NAMES={web:'Works',credentials:'Credentials',blogs:'Blogs'};
 function say(t,ok){$('am').textContent=t;$('am').className='msg'+(ok?' ok':'')}
-function sync(){var c=$('ct').value==='credentials';$('wl').hidden=c;$('fl').hidden=!c;$('cr').hidden=!c;$('cs').hidden=$('ct').value!=='web'}
+function sync(){var c=$('ct').value==='credentials';$('wl').hidden=c;$('fl').hidden=!c;$('cr').hidden=!c;$('cvl').hidden=c;$('cs').hidden=$('ct').value!=='web'}
 $('ct').onchange=sync;
 
 
